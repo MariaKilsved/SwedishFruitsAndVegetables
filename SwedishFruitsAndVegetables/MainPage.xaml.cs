@@ -2,22 +2,9 @@
 {
     public partial class MainPage : ContentPage
     {
-        private const int QuestionsPerRound = 6;
         private const string BestScoreKey = "BestQuizScore";
 
-        private readonly (string Name, string Image)[] _fruitList =
-        [
-            ("Rambutan", "rambutan.jpg"),
-            ("Jackfrukt", "jackfrukt.jpg"),
-            ("Durian", "durian.png"),
-            ("Mangostan", "mangostan.png"),
-            ("Drakfrukt", "drakfrukt.png"),
-            ("Romanesco", "romanesco.jpg")
-        ];
-
-        private List<(string Name, string Image)> _roundQuestions = [];
-        private int _questionIndex;
-        private int _score;
+        private readonly FruitQuiz _quiz = new();
         private int _bestScore;
 
         public MainPage()
@@ -29,9 +16,7 @@
 
         private void OnStartClicked(object? sender, EventArgs e)
         {
-            _roundQuestions = _fruitList.OrderBy(_ => Random.Shared.Next()).ToList();
-            _questionIndex = 0;
-            _score = 0;
+            _quiz.StartRound();
             WelcomeView.IsVisible = false;
             ResultView.IsVisible = false;
             QuizView.IsVisible = true;
@@ -40,26 +25,17 @@
 
         private void ShowQuestion()
         {
-            var question = _roundQuestions[_questionIndex];
-            QuestionNumberLabel.Text = $"Fråga {_questionIndex + 1} av {QuestionsPerRound}";
-            ScoreLabel.Text = $"Poäng {_score}";
-            QuizProgress.Progress = (double)(_questionIndex + 1) / QuestionsPerRound;
+            var question = _quiz.CurrentQuestion;
+            QuestionNumberLabel.Text = $"Fråga {_quiz.QuestionNumber} av {FruitQuiz.QuestionsPerRound}";
+            ScoreLabel.Text = $"Poäng {_quiz.Score}";
+            QuizProgress.Progress = (double)_quiz.QuestionNumber / FruitQuiz.QuestionsPerRound;
             FruitImage.Source = question.Image;
             SemanticProperties.SetDescription(FruitImage, $"Bild på {question.Name}");
-
-            var options = _fruitList
-                .Where(fruit => fruit.Name != question.Name)
-                .OrderBy(_ => Random.Shared.Next())
-                .Take(3)
-                .Select(fruit => fruit.Name)
-                .Append(question.Name)
-                .OrderBy(_ => Random.Shared.Next())
-                .ToArray();
 
             var buttons = GetOptionButtons();
             for (var index = 0; index < buttons.Length; index++)
             {
-                buttons[index].Text = options[index];
+                buttons[index].Text = _quiz.Options[index];
                 buttons[index].IsEnabled = true;
                 buttons[index].BackgroundColor = Colors.White;
                 buttons[index].TextColor = Color.FromArgb("#244B36");
@@ -75,10 +51,8 @@
             if (sender is not Button selectedButton)
                 return;
 
-            var correctName = _roundQuestions[_questionIndex].Name;
-            var isCorrect = selectedButton.Text == correctName;
-            if (isCorrect)
-                _score++;
+            var correctName = _quiz.CorrectAnswer;
+            var isCorrect = _quiz.SubmitAnswer(selectedButton.Text);
 
             foreach (var button in GetOptionButtons())
             {
@@ -95,19 +69,18 @@
                 }
             }
 
-            ScoreLabel.Text = $"Poäng {_score}";
+            ScoreLabel.Text = $"Poäng {_quiz.Score}";
             FeedbackLabel.Text = isCorrect ? "Rätt svar!" : $"Rätt svar är {correctName}.";
             FeedbackLabel.TextColor = Color.FromArgb(isCorrect ? "#315F42" : "#A34B40");
             FeedbackLabel.IsVisible = true;
-            NextButton.Text = _questionIndex == QuestionsPerRound - 1 ? "Visa resultat" : "Nästa fråga";
+            NextButton.Text = _quiz.QuestionNumber == FruitQuiz.QuestionsPerRound - 1 ? "Visa resultat" : "Nästa fråga";
             NextButton.IsVisible = true;
             SemanticScreenReader.Announce(FeedbackLabel.Text);
         }
 
         private void OnNextClicked(object? sender, EventArgs e)
         {
-            _questionIndex++;
-            if (_questionIndex < QuestionsPerRound)
+            if (_quiz.MoveNext())
             {
                 ShowQuestion();
                 return;
@@ -120,27 +93,25 @@
         {
             QuizView.IsVisible = false;
             ResultView.IsVisible = true;
-            FinalScoreLabel.Text = $"{_score} av {QuestionsPerRound}";
-            ResultMessageLabel.Text = _score == QuestionsPerRound
-                ? "Full pott! Du kan dina frukter."
-                : _score >= 4 ? "Snyggt spelat!" : "Bra försök. Spela en gång till!";
+            FinalScoreLabel.Text = $"{_quiz.Score} av {FruitQuiz.QuestionsPerRound}";
+            ResultMessageLabel.Text = _quiz.GetResultMessage();
 
-            if (_score > _bestScore)
+            if (_quiz.Score > _bestScore)
             {
-                _bestScore = _score;
+                _bestScore = _quiz.Score;
                 Preferences.Default.Set(BestScoreKey, _bestScore);
             }
 
-            BestScoreResultLabel.Text = $"Ditt rekord: {_bestScore} av {QuestionsPerRound}";
+            BestScoreResultLabel.Text = $"Ditt rekord: {_bestScore} av {FruitQuiz.QuestionsPerRound}";
             UpdateBestScoreHeader();
-            SemanticScreenReader.Announce($"Du fick {_score} av {QuestionsPerRound} poäng.");
+            SemanticScreenReader.Announce($"Du fick {_quiz.Score} av {FruitQuiz.QuestionsPerRound} poäng.");
         }
 
         private Button[] GetOptionButtons() => [OptionOne, OptionTwo, OptionThree, OptionFour];
 
         private void UpdateBestScoreHeader()
         {
-            BestScoreHeader.Text = $"Rekord {_bestScore}/{QuestionsPerRound}";
+            BestScoreHeader.Text = $"Rekord {_bestScore}/{FruitQuiz.QuestionsPerRound}";
         }
     }
 }
