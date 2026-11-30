@@ -1,0 +1,74 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SwedishFruitsAndVegetables.MainPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F6F5EF">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,22,24,32" Spacing="22" MaximumWidthRequest="560" HorizontalOptions="Center">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                    <Label Text="FRUKT &amp; GRÖNT" FontSize="12" FontAttributes="Bold" TextColor="#55765C" CharacterSpacing="2" />
+                    <Label Text="Små smakprov" FontSize="15" FontAttributes="Bold" TextColor="#244B36" />
+                </VerticalStackLayout>
+                <Border Grid.Column="1" BackgroundColor="#E6EEE4" StrokeThickness="0" StrokeShape="RoundRectangle 18" Padding="14,8" VerticalOptions="Center">
+                    <Label x:Name="BestScoreHeader" Text="Rekord 0/6" FontSize="13" FontAttributes="Bold" TextColor="#315C3F" />
+                </Border>
+            </Grid>
+
+            <VerticalStackLayout x:Name="WelcomeView" Spacing="18" IsVisible="True">
+                <VerticalStackLayout Spacing="9" Margin="0,14,0,0">
+                    <Label Text="Kan du namnet?" FontSize="34" FontAttributes="Bold" TextColor="#183D2A" LineHeight="1.05" SemanticProperties.HeadingLevel="Level1" />
+                    <Label Text="Titta på bilden och välj rätt frukt eller grönsak." FontSize="17" TextColor="#637267" LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+                <Border BackgroundColor="#EAEFE5" StrokeThickness="0" StrokeShape="RoundRectangle 28" Padding="12">
+                    <Image x:Name="FruitPile" Source="frukt.jpg" HeightRequest="270" Aspect="AspectFit" SemanticProperties.Description="Hög med frukt och grönsaker." />
+                </Border>
+                <Border BackgroundColor="White" Stroke="#E7E8DE" StrokeThickness="1" StrokeShape="RoundRectangle 22" Padding="18">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Sex bilder. Fyra svar varje gång." FontSize="16" FontAttributes="Bold" TextColor="#244B36" />
+                        <Label Text="Få poäng för varje rätt svar. Ditt rekord sparas på den här enheten." FontSize="14" TextColor="#6B776D" LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                </Border>
+                <Button Text="Börja spela" Clicked="OnStartClicked" BackgroundColor="#315F42" TextColor="White" FontSize="17" FontAttributes="Bold" CornerRadius="18" HeightRequest="58" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="QuizView" Spacing="16" IsVisible="False">
+                <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                    <Label x:Name="QuestionNumberLabel" Text="Fråga 1 av 6" FontSize="15" FontAttributes="Bold" TextColor="#315C3F" VerticalOptions="Center" />
+                    <Border Grid.Column="1" BackgroundColor="#E6EEE4" StrokeThickness="0" StrokeShape="RoundRectangle 16" Padding="12,6">
+                        <Label x:Name="ScoreLabel" Text="Poäng 0" FontSize="13" FontAttributes="Bold" TextColor="#315C3F" />
+                    </Border>
+                </Grid>
+                <ProgressBar x:Name="QuizProgress" Progress="0.16" ProgressColor="#6D9A64" BackgroundColor="#E4E8DE" HeightRequest="7" />
+                <Border BackgroundColor="#EAEFE5" StrokeThickness="0" StrokeShape="RoundRectangle 28" Padding="10">
+                    <Image x:Name="FruitImage" Source="rambutan.jpg" HeightRequest="270" Aspect="AspectFit" SemanticProperties.Description="Frukt eller grönsak att gissa" />
+                </Border>
+                <Label Text="Vad heter den här?" FontSize="22" FontAttributes="Bold" TextColor="#183D2A" HorizontalTextAlignment="Center" Margin="0,2,0,0" />
+                <VerticalStackLayout Spacing="10">
+                    <Button x:Name="OptionOne" Clicked="OnAnswerSelected" BackgroundColor="White" TextColor="#244B36" BorderColor="#E0E5DC" BorderWidth="1" FontSize="16" FontAttributes="Bold" CornerRadius="16" HeightRequest="54" />
+                    <Button x:Name="OptionTwo" Clicked="OnAnswerSelected" BackgroundColor="White" TextColor="#244B36" BorderColor="#E0E5DC" BorderWidth="1" FontSize="16" FontAttributes="Bold" CornerRadius="16" HeightRequest="54" />
+                    <Button x:Name="OptionThree" Clicked="OnAnswerSelected" BackgroundColor="White" TextColor="#244B36" BorderColor="#E0E5DC" BorderWidth="1" FontSize="16" FontAttributes="Bold" CornerRadius="16" HeightRequest="54" />
+                    <Button x:Name="OptionFour" Clicked="OnAnswerSelected" BackgroundColor="White" TextColor="#244B36" BorderColor="#E0E5DC" BorderWidth="1" FontSize="16" FontAttributes="Bold" CornerRadius="16" HeightRequest="54" />
+                </VerticalStackLayout>
+                <Label x:Name="FeedbackLabel" IsVisible="False" FontSize="16" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                <Button x:Name="NextButton" Text="Nästa fråga" Clicked="OnNextClicked" IsVisible="False" BackgroundColor="#315F42" TextColor="White" FontSize="16" FontAttributes="Bold" CornerRadius="18" HeightRequest="54" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="ResultView" Spacing="18" IsVisible="False" Margin="0,36,0,0">
+                <Label Text="Bra jobbat!" FontSize="34" FontAttributes="Bold" TextColor="#183D2A" HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level1" />
+                <Border BackgroundColor="#EAEFE5" StrokeThickness="0" StrokeShape="RoundRectangle 28" Padding="28,34">
+                    <VerticalStackLayout Spacing="12" HorizontalOptions="Center">
+                        <Label Text="DIN POÄNG" FontSize="13" FontAttributes="Bold" TextColor="#55765C" CharacterSpacing="2" HorizontalTextAlignment="Center" />
+                        <Label x:Name="FinalScoreLabel" Text="0 av 6" FontSize="48" FontAttributes="Bold" TextColor="#244B36" HorizontalTextAlignment="Center" />
+                        <Label x:Name="ResultMessageLabel" Text="" FontSize="16" TextColor="#637267" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+                <Label x:Name="BestScoreResultLabel" Text="Ditt rekord: 0 av 6" FontSize="17" FontAttributes="Bold" TextColor="#315C3F" HorizontalTextAlignment="Center" />
+                <Button Text="Spela igen" Clicked="OnStartClicked" BackgroundColor="#315F42" TextColor="White" FontSize="17" FontAttributes="Bold" CornerRadius="18" HeightRequest="58" />
+            </VerticalStackLayout>
+
+            <Label Text="Lär dig ett nytt namn i taget." FontSize="13" TextColor="#849087" HorizontalTextAlignment="Center" Margin="0,8,0,0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
